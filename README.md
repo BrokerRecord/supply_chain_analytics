@@ -4,64 +4,71 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white)
+![statsmodels](https://img.shields.io/badge/statsmodels-4051B5?style=for-the-badge)
 
 ## 1. Project Overview
 
-This project delivers an end-to-end data analytics solution for a simulated retail supply chain. The goal is to provide actionable insights into operational efficiency, supplier performance, and future product demand to support data-driven decision-making.
+This project delivers an end-to-end data analytics solution for a **simulated** retail supply chain: data cleaning, SQL modelling and KPIs, demand forecasting in Python, interactive Power BI dashboards and a written operational report.
 
-The project simulates a real-world business scenario where a data analyst is tasked with:
+It reproduces the workflow of a data analyst who is asked to:
 
-- Cleaning and preparing raw supply chain data.
-- Engineering key performance indicators (KPIs) to monitor business health.
-- Analyzing supplier and warehouse performance to identify risks.
-- Developing a forecasting model to predict future demand for different product categories.
-- Building interactive dashboards and executive reports to communicate findings to stakeholders.
+- clean and prepare raw supply chain data;
+- engineer key performance indicators (KPIs) to monitor business health;
+- analyse supplier and warehouse performance to identify risks;
+- forecast demand for each product category;
+- communicate findings to stakeholders through dashboards and an executive report.
+
+> **About the data:** the dataset is synthetic. Totals are very evenly distributed across regions, brands and categories, so the project should be read as a **demonstration of method** rather than as real business findings.
 
 ## 2. Business Problem & Objectives
 
-The retail supply chain faces challenges in inventory management, supplier reliability, and demand uncertainty. This can lead to stockouts, excess inventory, and lost revenue. The primary objective of this project is to build a robust analytics framework to address these challenges.
-
-**Key business questions addressed:**
+Retail supply chains face supplier delays, demand uncertainty and inventory risk, which lead to stockouts, excess stock and lost revenue. The objective is to build an analytics framework that answers:
 
 - What is the overall financial and operational health of the supply chain?
-- Which warehouses are most at risk of stockouts?
-- Which suppliers are underperforming, and what is the revenue at risk?
-- Which product categories are most profitable and which require the most replenishment?
-- What is the projected demand for each product category in Q1 2026 to guide inventory planning?
+- Which warehouses have the most records below their reorder level?
+- Which suppliers underperform, and how much revenue is exposed to high-risk suppliers?
+- Which product categories need the most replenishment?
+- What is the projected demand per category for Q1 2026?
 
 ## 3. Dashboard Preview
 
-- **Executive Overview:**
-  - ![Executive Overview](powerBI/Dashboard_Screenshots/executive_overview.png)
-  - _Caption: The main dashboard shows total sales, profit margin, OTIF rates, and a breakdown of key metrics._
+- **Executive Overview:** total sales, profit margin, units sold, on-time delivery rate, revenue by brand and region, and a 3-month forecast.
+  ![Executive Overview](powerBI/Dashboard_Screenshots/executive_overview.png)
 
-- **Supplier Performance:**
-  - ![Supplier Performance](powerBI/Dashboard_Screenshots/supplier_performance.png)
-  - _Caption: This section visualizes supplier ratings, lead times, and revenue contribution to identify risks._
+- **Supplier Performance:** on-time delivery rate by supplier, lead time vs supplier rating, revenue exposed to high-risk suppliers.
+  ![Supplier Performance](powerBI/Dashboard_Screenshots/supplier_performance.png)
 
-- **Demand Forecasting:**
-  - ![Demand Forecasting](powerBI/Dashboard_Screenshots/forecast_2026_Q1.png)
-  - _Caption: This section visualize demand forecast and the inventory._
+- **Demand Forecasting:** historical demand vs Q1 2026 forecast, winning model per category, replenishment priority.
+  ![Demand Forecasting](powerBI/Dashboard_Screenshots/forecast_2026_Q1.png)
 
 ## 4. Key Findings & Business Recommendations
 
-### 4.1 Operational Insights (from SQL & Power BI)
+### 4.1 Operational insights (SQL & Power BI)
 
-- **Inventory Risk:** The overall OTIF (On-Time, In-Full) rate is `49.97%`, a critical area for improvement. The dashboard shows a significant percentage of records are below the reorder level, particularly in certain warehouses.
-- **Supplier Concentration:** A Pareto analysis reveals that a small number of suppliers account for a large portion of total revenue. A high disruption risk from these top suppliers poses a significant threat. The dashboard highlights suppliers like `SUP4654` with on-time delivery rates below `66.15%` for urgent review.
-- **Profitability:** The "Fashion" and "Food" categories contribute the most to revenue, while the weighted profit margin is approximately `18%`. The `Food` category, however, carries the highest average operational risk score.
+- **Headline figures:** $50.0bn in sales, 500M units sold, an 18% weighted profit margin.
+- **Supplier reliability:** the average **on-time delivery rate** is **49.97%**, a clear area for improvement. This figure is an on-time delivery rate: it should not be read as a full OTIF (On-Time, In-Full) measure unless the in-full condition is also checked.
+- **Exposure to risk:** about **$14.97bn** of revenue comes from suppliers flagged as high risk.
+- **Best performers:** the top suppliers by on-time delivery rate (e.g. `SUP4654` at 66.15%, `SUP2378` at 64.72%) can serve as benchmarks; suppliers at the bottom of the ranking should be reviewed first.
+- **Inventory:** the SQL queries flag the share of records below their reorder level per warehouse, and the products whose stock is below safety stock.
 
-### 4.2 Demand Forecasting Insights (from Python)
+### 4.2 Demand forecasting insights (Python)
 
-The demand forecasting analysis evaluated several models, with a key finding being that the optimal model varies by product category.
+- **Models compared:** Naive, Seasonal Naive, Holt's Linear Trend and Holt-Winters, evaluated with a **rolling-origin backtest over 10 origins** and checked on a final holdout period.
+- **Best model per category (lowest backtest WAPE):**
 
-- **Best Models:** Based on rolling-origin backtesting, **Holt's Linear Trend** was the most accurate for Electronics, Fashion, and Food, while **Seasonal Naive** performed best for Health and Home. All selected models achieved a low Weighted Absolute Percentage Error (WAPE) under **3%**.
-- **Business Action:** For Q1 2026, the model forecasts the highest demand for the **Fashion** category. Therefore, replenishment and inventory strategies should prioritize Fashion to avoid potential stockouts and meet projected consumer demand.
+  | Category | Selected model | Mean backtest WAPE | Holdout WAPE |
+  |---|---|---|---|
+  | Electronics | Holt trend | 2.88% | 3.10% |
+  | Fashion | Holt trend | 2.54% | 2.41% |
+  | Food | Holt trend | 2.70% | 3.98% |
+  | Health | Seasonal naive | 2.39% | 2.40% |
+  | Home | Seasonal naive | 2.70% | 3.11% |
+
+  All selected models have a **mean backtest WAPE under 3%**. The holdout errors stay close (2.4% to 4.0%), which suggests the models generalise reasonably well.
+- **Q1 2026 forecast:** about **41.5 million units** in total. Fashion comes slightly ahead (≈ 8.61M units), followed by Food (≈ 8.46M), Health (≈ 8.33M), Electronics (≈ 8.17M) and Home (≈ 7.93M).
+- **Business action:** Fashion should be first in the replenishment plan for Q1 2026. The gap between categories is small, so replenishment should stay balanced and be updated as new data arrives.
 
 ## 5. Project Architecture & Workflow
-
-This project follows a complete data pipeline, from raw data to actionable insights.
 
 ```mermaid
 graph TD
@@ -87,93 +94,71 @@ graph TD
 
 ## 6. Technical Stack & Methodology
 
-- **Data Cleaning & Feature Engineering (Python):**
-  - **Libraries:** `pandas`, `numpy`, `scikit-learn`, `statsmodels`.
-  - **Methodology:** Raw data is loaded, cleaned (no duplicates/missing values found), and enriched with engineered features such as `Profit_Margin`, `OTIF_Flag`, `Inventory_Status`, and `Delivery_Delay_Days`.
-
-- **Data Modeling & KPIs (SQL):**
-  - **Database:** MySQL.
-  - **Methodology:** A `supply_chain` view provides a clean, analytics-ready layer. Complex queries in `02_kpi_queries.sql` and `03_supplier_perf.sql` are used to calculate key metrics, including stockout risks, supplier performance rankings, financial summaries, and Pareto analysis for supplier revenue concentration.
-
-- **Demand Forecasting (Python):**
-  - **Models Evaluated:** Naive, Seasonal Naive, Holt's Linear Trend, and Holt-Winters' Seasonal Method.
-  - **Methodology:** A rolling-origin backtest was performed to select the best-performing model for each of the five product categories, minimizing Mean Absolute Error (MAE) and WAPE.
-
-- **Visualization & Dashboarding (Power BI):**
-  - **Methodology:** The Power BI dashboard (`Supply_Chain_Dashboard.pbix`) connects to the SQL views to create an interactive experience. It allows stakeholders to monitor executive KPIs, investigate supplier performance, track warehouse health, and view the final demand forecasts for Q1 2026.
+- **Data cleaning & feature engineering (Python):** `pandas`, `numpy`. No duplicates or missing values were found. Engineered features include `Profit_Margin`, `OTIF_Flag`, `Inventory_Status` and `Delivery_Delay_Days`.
+- **Data modelling & KPIs (MySQL):** a `supply_chain` view provides an analytics-ready layer. `02_kpi_queries.sql` and `03_supplier_perf.sql` compute the executive summary, records below reorder level, critical products, supplier rankings and a Pareto analysis of supplier revenue.
+- **Demand forecasting (Python, `statsmodels`):** four models compared per category; selection based on the lowest mean WAPE (and MAE) across a rolling-origin backtest, then confirmed on a holdout period.
+- **Visualisation (Power BI):** `Supply_Chain_Dashboard.pbix` with three pages: executive overview, supplier performance and demand forecast.
+- **Reporting:** a written operational report in `reports/Operational_Report.pdf`.
 
 ## 7. How to Use This Repository
 
-1.  **Clone the repository:**
+1. **Clone the repository:**
 
     ```bash
-    git clone https://github.com/BrokerRecord/Supply-Chain-Analytics.git
+    git clone https://github.com/BrokerRecord/supply_chain_analytics.git
+    cd supply_chain_analytics
     ```
 
-2.  **Navigate to the directory:**
-
-    ```bash
-    cd Supply-Chain-Analytics
-    ```
-
-3.  **Set up the environment (recommended):**
+2. **Set up the environment:**
 
     ```bash
     python -m venv .venv
-    source .venv/bin/activate  # On Windows, use `.venv\Scripts\activate`
+    source .venv/bin/activate  # On Windows: .venv\Scripts\activate
     pip install -r requirements.txt
+    pip install statsmodels
     ```
 
-4.  **Run the Notebooks:**
-    - Run `notebooks/01_data_cleaning.ipynb` to process the raw data.
-    - Run `notebooks/02_demand_forecasting.ipynb` to generate forecasts and evaluate models.
+3. **Run the notebooks:**
+    - `notebooks/01_data_cleaning.ipynb` to process the raw data;
+    - `notebooks/02_demand_forecasting.ipynb` to evaluate the models and generate the forecasts.
 
-5.  **Set up the Database:**
-    - Execute the SQL scripts in the `sql/` directory against a MySQL instance. Ensure the CSV file path in `01_create_tables.sql` is updated to your local path.
+4. **Set up the database:** run the scripts in `sql/` on a MySQL instance, after updating the CSV path in `01_create_tables.sql`.
 
-6.  **View the Dashboard:**
-    - Open `powerBI/Supply_Chain_Dashboard.pbix` in Power BI Desktop and refresh the data connections.
+5. **Open the dashboard:** open `powerBI/Supply_Chain_Dashboard.pbix` in Power BI Desktop and refresh the data connections.
 
 ## 8. Folder Structure
 
 ```
-Supply-Chain-Analytics/
-│
+supply_chain_analytics/
 ├── data/
-│   ├── raw/                    # Original raw dataset (CSV)
-│   └── processed/              # Cleaned and feature-engineered data
-│
+│   ├── raw/          # Original dataset (CSV)
+│   └── processed/    # Cleaned, feature-engineered data
 ├── sql/
 │   ├── 01_create_tables.sql
 │   ├── 02_kpi_queries.sql
 │   └── 03_supplier_perf.sql
-│
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb
 │   └── 02_demand_forecasting.ipynb
-│
 ├── powerBI/
 │   ├── Supply_Chain_Dashboard.pbix
 │   └── Dashboard_Screenshots/
-│
-├── reports/
-│   └── Operational_Report.pdf
-│
+├── reports/          # Operational report, backtest results, figures
 └── README.md
 ```
 
-## 9. Future Scope & Limitations
+## 9. Limitations & Future Work
 
-- **Forecasting:** The forecasts are at a category level. A future extension could focus on SKU-level forecasting, which is more complex but necessary for operational decisions. Incorporating external factors like promotions and holidays would improve model accuracy.
-- **Dashboard:** The report can be extended to include forecast confidence intervals and inventory optimization recommendations .
-- **Data:** The analysis is based on a 3-year historical dataset. Longer-term data would provide more robust seasonal insights.
+- **Synthetic data:** the evenly distributed totals limit the business conclusions; the same pipeline could be applied to real data.
+- **On-time vs OTIF:** the dashboards report an on-time delivery rate; a full OTIF measure would also check that orders are delivered in full.
+- **Forecast granularity:** forecasts are made per category; SKU-level forecasting would be needed for operational decisions. External factors (promotions, holidays) could improve accuracy.
+- **Dashboard:** forecast confidence intervals and inventory optimisation recommendations could be added.
+- **History:** the dataset covers 3 years; a longer history would give more robust seasonal estimates.
 
 ---
 
 ## Author
 
-- **MBAYE Awa**
-- **LinkedIn:** [Awa Mbaye](https://www.linkedin.com/in/awa-mbaye-4930a328b/)
-- **GitHub:** [@BrokerRecord](https://github.com/BrokerRecord)
-
----
+**Awa MBAYE**
+- LinkedIn: [Awa Mbaye](https://www.linkedin.com/in/awa-mbaye-4930a328b/)
+- GitHub: [@BrokerRecord](https://github.com/BrokerRecord)
