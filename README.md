@@ -47,7 +47,7 @@ Retail supply chains face supplier delays, demand uncertainty and inventory risk
 
 - **Headline figures:** $50.0bn in sales, 500M units sold, an 18% weighted profit margin.
 - **Supplier reliability:** the average **on-time delivery rate** is **49.97%**, a clear area for improvement. This figure is an on-time delivery rate: it should not be read as a full OTIF (On-Time, In-Full) measure unless the in-full condition is also checked.
-- **Exposure to risk:**high-risk suppliers are defined as the top 10% by average supply-disruption risk score (averaged over all their orders). They represent **500 suppliers** and **$4.8bn** of revenue (9.6% of total sales), slightly below their 10% share: the risk is real but not concentrated on the largest suppliers.
+- **Exposure to risk:** high-risk suppliers are defined as the top 10% by average supply-disruption risk score (averaged over all their orders). They represent **500 suppliers** and **$4.8bn** of revenue (9.6% of total sales), slightly below their 10% share: the risk is real but not concentrated on the largest suppliers.
 - **Best performers:** the top suppliers by on-time delivery rate (e.g. `SUP4654` at 66.15%, `SUP2378` at 64.72%) can serve as benchmarks; suppliers at the bottom of the ranking should be reviewed first.
 - **Inventory:** the SQL queries flag the share of records below their reorder level per warehouse, and the products whose stock is below safety stock.
 
